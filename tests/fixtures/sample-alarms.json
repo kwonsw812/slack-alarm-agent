@@ -1,0 +1,14 @@
+[
+  {
+    "name": "OK_TO_ALARM",
+    "text": "🔴 CloudWatch Alarm | prod-api-Target-Response-Time | ap-northeast-2 | Account: 123456789012\nThreshold Crossed: 2 out of the last 3 datapoints [1.234 (03/12/26 08:20:08), 1.567 (03/12/26 08:15:08), 0.234 (03/12/26 08:10:08)] were greater than or equal to the threshold (1.0) (minimum 2 datapoints for OK -> ALARM transition).\nNamespace\nAWS/ApplicationELB\nMetric\nTargetResponseTime\nTimestamp\nThu, 12 Mar 2026 08:24:08 UTC\nAlarm Description\n5분 간격으로 3회 측정 중 2회 이상 상위 5% 요청이 1초 이상 소요되었습니다."
+  },
+  {
+    "name": "ALARM_TO_OK",
+    "text": "🟢 CloudWatch Alarm | prod-api-Target-Response-Time | ap-northeast-2 | Account: 123456789012\nThreshold Crossed: 1 out of the last 3 datapoints [0.234 (03/12/26 08:35:08), 0.345 (03/12/26 08:30:08), 0.123 (03/12/26 08:25:08)] were greater than or equal to the threshold (1.0) (minimum 2 datapoints for ALARM -> OK transition).\nNamespace\nAWS/ApplicationELB\nMetric\nTargetResponseTime\nTimestamp\nThu, 12 Mar 2026 08:39:08 UTC\nAlarm Description\n5분 간격으로 3회 측정 중 2회 이상 상위 5% 요청이 1초 이상 소요되었습니다."
+  },
+  {
+    "name": "OK_UPDATE",
+    "text": "Latest Update: ✅ prod-api-Target-Response-Time is in OK state | ap-northeast-2 | Account: 123456789012"
+  }
+]

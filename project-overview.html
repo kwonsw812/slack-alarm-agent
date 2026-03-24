@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slack Alarm Agent — 프로젝트 개요</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --accent: #7c6dfa;
+      --accent2: #4ecdc4;
+      --accent3: #f7b731;
+      --accent4: #ff6b6b;
+      --accent5: #51cf66;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --code-bg: #161b2e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ── Header ── */
+    .hero {
+      background: linear-gradient(135deg, #1a1d27 0%, #12162a 50%, #0d1020 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 60px 40px 50px;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #7c6dfa, #4ecdc4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* ── Layout ── */
+    .wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 32px 80px;
+    }
+
+    /* ── Section headings ── */
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 52px 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .section-title span { font-size: 1.3rem; }
+
+    /* ── Summary cards ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .summary-card .num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .summary-card .label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* ── What it does ── */
+    .what-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 28px 32px;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+    .what-box p + p { margin-top: 12px; }
+    .what-box strong { color: var(--accent2); }
+
+    /* ── Flow diagram ── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 21px;
+      top: 48px;
+      bottom: -16px;
+      width: 2px;
+      background: var(--border);
+    }
+    .flow-num {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-top: 2px;
+    }
+    .flow-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      flex: 1;
+      margin-bottom: 16px;
+    }
+    .flow-body h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .flow-body p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .flow-body .tag {
+      display: inline-block;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+      margin-right: 4px;
+    }
+
+    /* ── File table ── */
+    .file-group {
+      margin-bottom: 32px;
+    }
+    .file-group-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .file-table th {
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 10px 18px;
+      text-align: left;
+    }
+    .file-table td {
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .file-table tr:first-child td { border-top: none; }
+    .file-table .fname {
+      font-family: 'Courier New', monospace;
+      color: var(--accent2);
+      white-space: nowrap;
+      font-size: 0.82rem;
+    }
+    .file-table .role-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+    }
+    .file-table .desc { color: var(--muted); font-size: 0.87rem; line-height: 1.5; }
+
+    /* badge colors */
+    .b-entry   { background: #7c6dfa22; color: #7c6dfa; border: 1px solid #7c6dfa55; }
+    .b-slack   { background: #4a154b33; color: #e01e5a; border: 1px solid #e01e5a55; }
+    .b-parse   { background: #f7b73122; color: #f7b731; border: 1px solid #f7b73155; }
+    .b-analy   { background: #4ecdc422; color: #4ecdc4; border: 1px solid #4ecdc455; }
+    .b-data    { background: #51cf6622; color: #51cf66; border: 1px solid #51cf6655; }
+    .b-llm     { background: #ff6b6b22; color: #ff6b6b; border: 1px solid #ff6b6b55; }
+    .b-infra   { background: #74b9ff22; color: #74b9ff; border: 1px solid #74b9ff55; }
+    .b-config  { background: #a29bfe22; color: #a29bfe; border: 1px solid #a29bfe55; }
+
+    /* ── Branch diagram ── */
+    .branch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .branch-card {
+      border-radius: 12px;
+      padding: 22px;
+      border: 1px solid var(--border);
+    }
+    .branch-card.ok    { background: #51cf6608; border-left: 4px solid var(--accent5); }
+    .branch-card.alarm { background: #ff6b6b08; border-left: 4px solid var(--accent4); }
+    .branch-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+    .branch-card ol { padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+    .branch-card ol li { margin-bottom: 6px; }
+
+    /* ── Env vars ── */
+    .env-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .env-item {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+    .env-item .key {
+      font-family: 'Courier New', monospace;
+      color: var(--accent2);
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+    .env-item .val { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+    .env-item .required {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 6px;
+      background: #ff6b6b22;
+      color: #ff6b6b;
+      border: 1px solid #ff6b6b44;
+      vertical-align: middle;
+    }
+    .env-item .optional {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 6px;
+      background: #51cf6622;
+      color: #51cf66;
+      border: 1px solid #51cf6644;
+      vertical-align: middle;
+    }
+
+    /* ── Tech stack ── */
+    .tech-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tech-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .tech-chip span { color: var(--muted); font-size: 0.78rem; margin-left: 6px; }
+
+    /* ── Callout ── */
+    .callout {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent3);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-top: 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .callout strong { color: var(--accent3); }
+
+    @media (max-width: 700px) {
+      .hero h1 { font-size: 1.8rem; }
+      .branch-grid, .env-grid { grid-template-columns: 1fr; }
+      .wrapper { padding: 24px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════ HERO -->
+<div class="hero">
+  <div class="badge">Slack Alarm Agent</div>
+  <h1>CloudWatch 알람 자동 분석 봇</h1>
+  <p>
+    AWS CloudWatch 알람이 Slack에 올라오면, 자동으로 Grafana 메트릭과 CloudWatch 로그를 수집하고
+    Claude AI로 원인·조치 방법을 분석해 스레드에 답변해주는 에이전트입니다.
+  </p>
+</div>
+
+<div class="wrapper">
+
+  <!-- ══════════════════════════════════════════ SUMMARY -->
+  <div class="section-title"><span>📊</span> 한눈에 보기</div>
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="num">17</div>
+      <div class="label">소스 파일</div>
+    </div>
+    <div class="summary-card">
+      <div class="num">6</div>
+      <div class="label">모듈 레이어</div>
+    </div>
+    <div class="summary-card">
+      <div class="num">TypeScript</div>
+      <div class="label">언어</div>
+    </div>
+    <div class="summary-card">
+      <div class="num">Claude API</div>
+      <div class="label">AI 엔진</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ WHAT -->
+  <div class="section-title"><span>💡</span> 이 프로젝트가 하는 일</div>
+  <div class="what-box">
+    <p>
+      온콜(oncall) 엔지니어가 새벽에 알람을 받았을 때,
+      "<strong>어디 봐야 하지? 뭐가 문제야?</strong>" 라는 물음에 자동으로 답해주는 봇입니다.
+    </p>
+    <p>
+      <strong>Amazon Q</strong>가 CloudWatch 알람을 Slack에 게시하면, 이 봇이 해당 메시지를 감지하고
+      <strong>Grafana 메트릭</strong>과 <strong>CloudWatch 로그</strong>를 동시에 수집한 후,
+      <strong>Claude AI</strong>에게 원인 분석을 요청해 같은 스레드에 한국어로 요약·조치 방법을 답변합니다.
+    </p>
+    <p>
+      알람이 복구(OK)되면 복구 메시지도 자동으로 남기며,
+      5분 내 중복 알람은 자동으로 무시(debounce)하고, 로그의 개인정보(이메일·전화번호·주민번호 등)는
+      분석 전에 자동으로 마스킹합니다.
+    </p>
+  </div>
+
+  <!-- ══════════════════════════════════════════ FLOW -->
+  <div class="section-title"><span>🔄</span> 전체 실행 흐름</div>
+  <div class="flow">
+
+    <div class="flow-step">
+      <div class="flow-num" style="background:#7c6dfa22;color:#7c6dfa;border:2px solid #7c6dfa55;">1</div>
+      <div class="flow-body">
+        <h3>앱 시작 (index.ts)</h3>
+        <p>환경변수에서 설정을 읽고, Grafana·CloudWatch·Claude·Slack 서비스를 초기화한다. <code>metric-map.json</code> 도 이 시점에 로드된다.</p>
+        <span class="tag">src/index.ts</span>
+        <span class="tag">src/config.ts</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-num" style="background:#e01e5a22;color:#e01e5a;border:2px solid #e01e5a55;">2</div>
+      <div class="flow-body">
+        <h3>Slack 메시지 수신 (app.ts)</h3>
+        <p>Slack Socket Mode로 메시지를 실시간 수신한다. Amazon Q 봇이 올린 메시지인지, CloudWatch 알람 텍스트인지 필터링한다.</p>
+        <span class="tag">src/slack/app.ts</span>
+        <span class="tag">src/slack/message-filter.ts</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-num" style="background:#f7b73122;color:#f7b731;border:2px solid #f7b73155;">3</div>
+      <div class="flow-body">
+        <h3>알람 파싱 (alarm-parser.ts)</h3>
+        <p>메시지 텍스트에서 알람명·리전·네임스페이스·메트릭·데이터포인트·상태변화(OK→ALARM / ALARM→OK)를 정규식으로 추출한다.</p>
+        <span class="tag">src/parser/alarm-parser.ts</span>
+        <span class="tag">src/parser/types.ts</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-num" style="background:#4ecdc422;color:#4ecdc4;border:2px solid #4ecdc455;">4</div>
+      <div class="flow-body">
+        <h3>분기: 상태 전환에 따라 다른 처리</h3>
+        <p>
+          <strong style="color:#51cf66;">ALARM → OK</strong>: 복구 메시지만 스레드에 게시하고 종료.<br/>
+          <strong style="color:#ff6b6b;">OK → ALARM</strong>: "분석 중..." 플레이스홀더를 먼저 올리고 전체 분석 파이프라인 실행.
+        </p>
+        <span class="tag">src/slack/thread-reply.ts</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-num" style="background:#51cf6622;color:#51cf66;border:2px solid #51cf6655;">5</div>
+      <div class="flow-body">
+        <h3>데이터 수집 — 병렬 실행 (sequential-pipeline.ts)</h3>
+        <p>
+          <strong style="color:#4ecdc4;">Grafana</strong>와 <strong style="color:#74b9ff;">CloudWatch</strong> 두 소스를 <code>Promise.all</code>로 동시에 조회한다.<br/>
+          — Grafana: metric-map 또는 네임스페이스 기본 쿼리로 Prometheus 지표 조회 + 대시보드 검색<br/>
+          — CloudWatch Logs: 서비스명으로 로그 그룹을 추정해 최근 15분 에러 로그 조회
+        </p>
+        <span class="tag">src/analysis/sequential-pipeline.ts</span>
+        <span class="tag">src/grafana/grafana-service.ts</span>
+        <span class="tag">src/cloudwatch/logs-service.ts</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-num" style="background:#ff6b6b22;color:#ff6b6b;border:2px solid #ff6b6b55;">6</div>
+      <div class="flow-body">
+        <h3>PII 마스킹 + 프롬프트 생성 (prompt-builder.ts)</h3>
+        <p>로그에 포함된 이메일·전화번호·주민번호·JWT·IP·카드번호를 마스킹한 후, Claude에게 보낼 system / user 프롬프트를 조합한다.</p>
+        <span class="tag">src/analysis/pii-masker.ts</span>
+        <span class="tag">src/analysis/prompt-builder.ts</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-num" style="background:#a29bfe22;color:#a29bfe;border:2px solid #a29bfe55;">7</div>
+      <div class="flow-body">
+        <h3>Claude AI 분석 (claude-client.ts)</h3>
+        <p>Anthropic API를 호출해 한국어로 된 요약·원인 분석·권장 조치를 받아온다. (claude-sonnet-4 사용)</p>
+        <span class="tag">src/llm/claude-client.ts</span>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-num" style="background:#7c6dfa22;color:#7c6dfa;border:2px solid #7c6dfa55;">8</div>
+      <div class="flow-body">
+        <h3>Slack 스레드 업데이트 (thread-reply.ts)</h3>
+        <p>"분석 중..." 메시지를 실제 분석 결과로 업데이트한다. 실패 시 최대 3회 재시도, 끝내 실패하면 "수동 확인 필요" 메시지를 남긴다.</p>
+        <span class="tag">src/slack/thread-reply.ts</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════ BRANCH -->
+  <div class="section-title"><span>⚡</span> 알람 상태별 처리 분기</div>
+  <div class="branch-grid">
+    <div class="branch-card alarm">
+      <h3 style="color:#ff6b6b;">🔴 OK → ALARM (장애 발생)</h3>
+      <ol>
+        <li>스레드에 "🔍 분석 중…" 플레이스홀더 게시</li>
+        <li>Grafana 메트릭 조회 (병렬)</li>
+        <li>CloudWatch 에러 로그 조회 (병렬)</li>
+        <li>PII 마스킹 처리</li>
+        <li>Claude AI에 원인 분석 요청</li>
+        <li>플레이스홀더를 분석 결과로 교체</li>
+      </ol>
+    </div>
+    <div class="branch-card ok">
+      <h3 style="color:#51cf66;">🟢 ALARM → OK (복구)</h3>
+      <ol>
+        <li>스레드에 "✅ 알람 복구됨" 메시지 게시</li>
+        <li>종료 (추가 분석 없음)</li>
+      </ol>
+    </div>
+  </div>
+  <div class="callout">
+    <strong>중복 방지(Debounce):</strong> 같은 알람이 5분 안에 재발하면 두 번째 분석 요청은 무시합니다. 과도한 API 호출을 방지합니다.<br/>
+    <strong>OK 업데이트 무시:</strong> "Latest Update: …is in OK state" 같은 주기적 상태 업데이트 메시지는 처리하지 않습니다.
+  </div>
+
+  <!-- ══════════════════════════════════════════ FILES -->
+  <div class="section-title"><span>📁</span> 파일별 역할</div>
+
+  <!-- Entry & Config -->
+  <div class="file-group">
+    <div class="file-group-title">진입점 &amp; 설정</div>
+    <table class="file-table">
+      <thead>
+        <tr><th>파일</th><th>역할</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fname">src/index.ts</td>
+          <td>
+            <span class="role-badge b-entry">Entry Point</span><br/>
+            <span class="desc">앱의 시작점. 모든 서비스(Grafana, CloudWatch, Claude, Slack)를 초기화하고 파이프라인을 연결한 뒤 Slack 앱을 구동한다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/config.ts</td>
+          <td>
+            <span class="role-badge b-config">Config</span><br/>
+            <span class="desc">환경변수(process.env)에서 Slack 토큰, Anthropic API 키, Grafana URL, AWS 리전 등을 읽어 타입-안전한 Config 객체로 반환한다. 필수 변수가 없으면 즉시 에러를 던진다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">config/metric-map.json</td>
+          <td>
+            <span class="role-badge b-config">Config</span><br/>
+            <span class="desc">AWS 네임스페이스별로 어떤 Prometheus 쿼리를 실행할지, 어떤 키워드로 Grafana 대시보드를 검색할지 정의하는 매핑 파일.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/util/logger.ts</td>
+          <td>
+            <span class="role-badge b-infra">Utility</span><br/>
+            <span class="desc">구조화 로그(JSON)를 출력하는 로거 팩토리. 모든 모듈이 이 로거를 주입받아 일관된 형식으로 로그를 남긴다.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Slack layer -->
+  <div class="file-group">
+    <div class="file-group-title">Slack 레이어</div>
+    <table class="file-table">
+      <thead>
+        <tr><th>파일</th><th>역할</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fname">src/slack/app.ts</td>
+          <td>
+            <span class="role-badge b-slack">Slack</span><br/>
+            <span class="desc">Slack Bolt 앱 생성. Socket Mode로 메시지를 수신하고, 메시지 필터 → 파서 → 파이프라인 호출 → 스레드 응답의 전체 오케스트레이션을 담당한다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/slack/message-filter.ts</td>
+          <td>
+            <span class="role-badge b-slack">Slack</span><br/>
+            <span class="desc">수신된 메시지가 ① Amazon Q 봇이 올린 것인지, ② "CloudWatch Alarm" 텍스트를 포함하는지, ③ 어떤 상태전환인지 판별한다. 중복 알람 5분 debounce 로직도 여기 있다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/slack/thread-reply.ts</td>
+          <td>
+            <span class="role-badge b-slack">Slack</span><br/>
+            <span class="desc">Slack 스레드에 메시지를 게시·수정하는 헬퍼 함수 모음. 플레이스홀더 게시, 분석 결과 업데이트, 복구 메시지, 에러 메시지, 재시도(최대 3회) 로직을 담는다.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Parser -->
+  <div class="file-group">
+    <div class="file-group-title">알람 파서</div>
+    <table class="file-table">
+      <thead>
+        <tr><th>파일</th><th>역할</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fname">src/parser/alarm-parser.ts</td>
+          <td>
+            <span class="role-badge b-parse">Parser</span><br/>
+            <span class="desc">Amazon Q가 올린 CloudWatch 알람 텍스트를 정규식으로 파싱한다. 알람명·리전·계정ID·네임스페이스·메트릭·데이터포인트·임계값·설명·타임스탬프를 추출하고, OK↔ALARM 전환 방향을 감지한다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/parser/types.ts</td>
+          <td>
+            <span class="role-badge b-parse">Types</span><br/>
+            <span class="desc">파서가 반환하는 <code>AlarmInfo</code> 인터페이스와 <code>AlarmTransition</code> 타입을 정의한다. 프로젝트 전반에서 알람 데이터의 "계약서" 역할을 한다.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Analysis -->
+  <div class="file-group">
+    <div class="file-group-title">분석 파이프라인</div>
+    <table class="file-table">
+      <thead>
+        <tr><th>파일</th><th>역할</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fname">src/analysis/pipeline.ts</td>
+          <td>
+            <span class="role-badge b-analy">Interface</span><br/>
+            <span class="desc"><code>AnalysisPipeline</code> 인터페이스만 정의한다. Slack 레이어와 구현 사이의 의존성을 역전시켜 파이프라인 구현체를 교체 가능하게 한다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/analysis/sequential-pipeline.ts</td>
+          <td>
+            <span class="role-badge b-analy">Pipeline</span><br/>
+            <span class="desc">실제 분석 파이프라인 구현체. Grafana와 CloudWatch 데이터를 <strong>병렬</strong>로 수집하고, 프롬프트를 빌드하고, Claude에 분석을 요청한다. 어느 한 쪽이 실패해도 계속 진행한다(graceful degradation).</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/analysis/prompt-builder.ts</td>
+          <td>
+            <span class="role-badge b-analy">Prompt</span><br/>
+            <span class="desc">알람 정보 + Grafana 메트릭 + CloudWatch 로그를 조합해 Claude에게 보낼 system 프롬프트와 user 메시지를 만든다. 결과는 한국어 요약, 원인 분석, 권장 조치 형식을 요구한다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/analysis/pii-masker.ts</td>
+          <td>
+            <span class="role-badge b-analy">Security</span><br/>
+            <span class="desc">로그 텍스트에서 이메일·한국 휴대폰·주민번호·JWT 토큰·IP 주소·신용카드 번호를 정규식으로 찾아 <code>[EMAIL]</code>, <code>[PHONE]</code> 등으로 대체한다. Claude에게 PII를 전송하지 않기 위한 보안 레이어.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Data sources -->
+  <div class="file-group">
+    <div class="file-group-title">데이터 소스</div>
+    <table class="file-table">
+      <thead>
+        <tr><th>파일</th><th>역할</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fname">src/grafana/grafana-service.ts</td>
+          <td>
+            <span class="role-badge b-data">Grafana</span><br/>
+            <span class="desc">알람의 네임스페이스를 보고 metric-map에서 Prometheus 쿼리를 찾거나, 없으면 기본 쿼리(ELB/ECS/Lambda별)를 사용한다. 쿼리 실행 + 대시보드 검색을 담당한다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/grafana/mcp-client.ts</td>
+          <td>
+            <span class="role-badge b-data">MCP Client</span><br/>
+            <span class="desc">Grafana MCP(Model Context Protocol) 서버에 stdio로 연결해 <code>query_prometheus</code>, <code>search_dashboards</code> 등의 툴을 호출하는 저수준 클라이언트.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/cloudwatch/logs-service.ts</td>
+          <td>
+            <span class="role-badge b-data">CloudWatch</span><br/>
+            <span class="desc">서비스명으로 <code>/ecs/{service}</code>, <code>/aws/lambda/{service}</code> 등 로그 그룹 패턴을 시도해 최근 15분간의 ERROR/Exception/FATAL 로그를 가져온다.</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="fname">src/cloudwatch/logs-client.ts</td>
+          <td>
+            <span class="role-badge b-data">CloudWatch</span><br/>
+            <span class="desc">AWS SDK를 사용해 CloudWatch Logs Insights 쿼리를 실행하는 저수준 클라이언트. 쿼리 시작 → 완료 대기 → 결과 파싱 흐름을 처리한다.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- LLM -->
+  <div class="file-group">
+    <div class="file-group-title">AI 분석</div>
+    <table class="file-table">
+      <thead>
+        <tr><th>파일</th><th>역할</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fname">src/llm/claude-client.ts</td>
+          <td>
+            <span class="role-badge b-llm">Claude API</span><br/>
+            <span class="desc">Anthropic SDK를 사용해 Claude Sonnet 모델에 system + user 메시지를 전송하고, 텍스트 응답을 반환한다. 최대 2048 토큰 응답 제한.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════════ ENV VARS -->
+  <div class="section-title"><span>🔑</span> 환경변수</div>
+  <div class="env-grid">
+    <div class="env-item">
+      <div class="key">SLACK_BOT_TOKEN <span class="required">필수</span></div>
+      <div class="val">Slack 봇 OAuth 토큰 (xoxb-…)</div>
+    </div>
+    <div class="env-item">
+      <div class="key">SLACK_APP_TOKEN <span class="required">필수</span></div>
+      <div class="val">Slack Socket Mode 앱 토큰 (xapp-…)</div>
+    </div>
+    <div class="env-item">
+      <div class="key">AMAZON_Q_BOT_ID <span class="required">필수</span></div>
+      <div class="val">알람을 게시하는 Amazon Q 봇의 Slack bot_id</div>
+    </div>
+    <div class="env-item">
+      <div class="key">ANTHROPIC_API_KEY <span class="required">필수</span></div>
+      <div class="val">Claude API 인증 키</div>
+    </div>
+    <div class="env-item">
+      <div class="key">GRAFANA_URL <span class="required">필수</span></div>
+      <div class="val">Grafana 인스턴스 URL</div>
+    </div>
+    <div class="env-item">
+      <div class="key">GRAFANA_SERVICE_ACCOUNT_TOKEN <span class="required">필수</span></div>
+      <div class="val">Grafana Service Account 토큰</div>
+    </div>
+    <div class="env-item">
+      <div class="key">AWS_REGION <span class="optional">선택</span></div>
+      <div class="val">기본값: ap-northeast-2 (서울)</div>
+    </div>
+    <div class="env-item">
+      <div class="key">LOG_LEVEL <span class="optional">선택</span></div>
+      <div class="val">기본값: info (debug / info / warn / error)</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ TECH STACK -->
+  <div class="section-title"><span>🛠</span> 기술 스택</div>
+  <div class="tech-grid">
+    <div class="tech-chip">TypeScript <span>언어</span></div>
+    <div class="tech-chip">Node.js <span>런타임</span></div>
+    <div class="tech-chip">@slack/bolt <span>Slack SDK</span></div>
+    <div class="tech-chip">@anthropic-ai/sdk <span>Claude API</span></div>
+    <div class="tech-chip">@aws-sdk/client-cloudwatch-logs <span>AWS SDK</span></div>
+    <div class="tech-chip">@modelcontextprotocol/sdk <span>Grafana MCP</span></div>
+    <div class="tech-chip">pino <span>로거</span></div>
+    <div class="tech-chip">Socket Mode <span>Slack 연결 방식</span></div>
+    <div class="tech-chip">Docker <span>컨테이너</span></div>
+    <div class="tech-chip">vitest <span>테스트 프레임워크</span></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ FOOTER -->
+  <div style="margin-top:60px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted);font-size:0.83rem;text-align:center;">
+    Slack Alarm Agent &mdash; 자동 생성된 프로젝트 개요 문서
+  </div>
+
+</div>
+</body>
+</html>
